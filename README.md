@@ -4,11 +4,13 @@
 
 Post a $10 lunch expense and verify the balance drops from $493.50 to $483.50. Try spending more than the remaining balance.
 
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/campus.html#Pico) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+
 ![Pico application](preview.jpg)
 
 ## Try it
 
-Download [index.html](index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
+Download [index.html](https://github.com/fernando-bravox/pico-school-wallet/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 
 ## Server edition
 
