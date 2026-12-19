@@ -26,3 +26,9 @@ test("Serialize competing updates and isolate schools", async () => {
   const db = await globalThis.portfolioDB;
   await (db.close ? db.close() : db.end());
 });
+test("Additional workflow and state changes", () => {
+  const state = seed("oak");
+  const n = apply(state, { type: "refund", index: 0, version: 0 });
+  assert.equal(n.balance, 53750);
+  assert.throws(() => apply(n, { type: "refund", index: 1, version: 1 }));
+});

@@ -24,6 +24,18 @@ export function apply(source, a) {
     throw Error("Enter a short description.");
   const s = structuredClone(source);
   switch (a.type) {
+    case "refund": {
+      const e = s.entries[a.index];
+      if (!Number.isInteger(a.index) || !e || e.delta >= 0 || e.refunded)
+        throw Error("Invalid refund.");
+      transfer(s, {
+        credit: true,
+        amount: -e.delta,
+        label: "Refund · " + e.label,
+      });
+      e.refunded = true;
+      break;
+    }
     case "move":
       transfer(s, a);
       break;

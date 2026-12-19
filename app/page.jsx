@@ -1,4 +1,5 @@
 "use client";
+import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Wallet } from "lucide-react";
 import { seed, apply } from "../projects/domain.js";
@@ -9,10 +10,11 @@ const config = [
   Wallet,
   "#ccfb79",
 ];
-const money = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    n / 100,
-  );
+const formatAmount = (n, lang) =>
+  new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(n / 100);
 const sum = (rows) => rows.reduce((t, b) => t + b.amount, 0);
 const sample = "4101,3250\n4102,7500\n4104,1000";
 function Art({ i }) {
@@ -87,29 +89,31 @@ function Art({ i }) {
   );
 }
 function Summary({ i, title, value, caption }) {
+  const { t, lang } = useLocale();
   return (
     <div className="hero">
       <Art i={i} />
-      <small>{title}</small>
+      <small>{t(title)}</small>
       <strong>{value}</strong>
-      {caption}
+      {t(caption)}
     </div>
   );
 }
 function Fields({ invoice = false }) {
+  const { t, lang } = useLocale();
   return (
     <>
       <label>
-        {invoice ? "Fee description" : "Memo"}
+        {t(invoice ? "Fee description" : "Memo")}
         <input
           name="label"
-          placeholder={invoice ? "Music class" : "Lunch"}
+          placeholder={t(invoice ? "Music class" : "Lunch")}
           required
           maxLength="70"
         />
       </label>
       <label>
-        Amount in USD
+        {t("Amount in USD")}
         <input
           type="number"
           name="amount"
@@ -123,43 +127,77 @@ function Fields({ invoice = false }) {
     </>
   );
 }
-function WalletView({ s, send }) {
+function WalletView({ s, send, act }) {
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
   return (
     <div className="split">
       <div>
         <Summary
           i={0}
-          title="AVAILABLE CREDIT"
+          title={t("AVAILABLE CREDIT")}
           value={money(s.balance)}
-          caption="Student account  •  0084"
+          caption={t("Student account  •  0084")}
         />
         <form onSubmit={send("move")}>
-          <h3>New transaction</h3>
-          <select aria-label="Transaction type" name="direction">
-            <option>Spend</option>
-            <option>Add credit</option>
+          <h3>{t("New transaction")}</h3>
+          <select aria-label={t("Transaction type")} name="direction">
+            <option value="Spend">{t("Spend")}</option>
+            <option value="Add credit">{t("Add credit")}</option>
           </select>
           <Fields />
-          <button>Post transaction</button>
+          <button>{t("Post transaction")}</button>
         </form>
       </div>
       <article>
-        <h3>Account activity</h3>
+        <h3>{t("Account activity")}</h3>
         {s.entries.map((e, k) => (
           <div key={k} className="row">
             <i>{e.delta > 0 ? <ArrowDownLeft /> : <ArrowUpRight />}</i>
             <div>
-              {e.label}
-              <p>Balance {money(e.balance)}</p>
+              {t(e.label)}
+              <p>
+                {t("Balance")} {money(e.balance)}
+              </p>
             </div>
             <b>{money(e.delta)}</b>
+            {e.delta < 0 &&
+              (e.refunded ? (
+                <em>{t("Refunded")}</em>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (window.confirm(t("Return this payment to the wallet?")))
+                      act({ type: "refund", index: k });
+                  }}
+                >
+                  {t("Refund")}
+                </button>
+              ))}
           </div>
         ))}
       </article>
     </div>
   );
 }
+function exportCsv(rows) {
+  const cell = (x) => {
+    let v = String(x);
+    if (typeof x === "string" && /^\s*[=+@-]/.test(v)) v = "'" + v;
+    return '"' + v.replaceAll('"', '""') + '"';
+  };
+  const blob = new Blob(
+    ["\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" },
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = config[0] + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 function Workspace({ i, school, setSchool, offline }) {
+  const { t, lang } = useLocale();
   const [s, set] = useState(null),
     [busy, lock] = useState(false),
     [msg, note] = useState("");
@@ -219,11 +257,12 @@ function Workspace({ i, school, setSchool, offline }) {
   return (
     <div style={{ "--accent": color }}>
       <header>
-        <a href="https://github.com/fernando-bravox">
-          <ArrowLeft /> All projects
+        <Languages />
+        <a href="https://fernando-bravox.github.io/fernando-bravox/">
+          <ArrowLeft /> {t("All projects")}
         </a>
         <select
-          aria-label="Demo school"
+          aria-label={t("Demo school")}
           disabled={busy}
           value={school}
           onChange={(e) => setSchool(e.target.value)}
@@ -237,12 +276,32 @@ function Workspace({ i, school, setSchool, offline }) {
           <Icon />
           {name}
         </h2>
-        <small>{title.toUpperCase()}</small>
+        <small>{t(title).toUpperCase()}</small>
+        {s && (
+          <button
+            className="secondary"
+            onClick={() => {
+              const rows = [
+                ["Memo", "Cents", "Balance", "Refunded"],
+                ...s.entries.map((e) => [
+                  t(e.label),
+                  e.delta,
+                  e.balance,
+                  e.refunded ? t("Yes") : "",
+                ]),
+              ];
+              rows[0] = rows[0].map(t);
+              exportCsv(rows);
+            }}
+          >
+            {t("Export CSV")}
+          </button>
+        )}
       </div>
       <div role="status">
-        {busy ? "Syncing…" : msg || "Sandbox · fictional data"}
+        {t(busy ? "Syncing…" : msg || "Sandbox · fictional data")}
         {msg && msg !== "Saved successfully" && (
-          <button onClick={() => act()}>Refresh</button>
+          <button onClick={() => act()}>{t("Refresh")}</button>
         )}
       </div>
       <fieldset disabled={busy}>
@@ -251,7 +310,15 @@ function Workspace({ i, school, setSchool, offline }) {
     </div>
   );
 }
-export default function Page({ offline = false }) {
+export default function Page(props) {
+  return (
+    <LanguageProvider>
+      <Screen {...props} />
+    </LanguageProvider>
+  );
+}
+function Screen({ offline = false }) {
+  const { t, lang } = useLocale();
   const [school, setSchool] = useState("oak");
   return (
     <main>
@@ -262,7 +329,9 @@ export default function Page({ offline = false }) {
         offline={offline}
       />
       <footer>
-        {offline ? "Offline demo · browser storage" : "API demo · PostgreSQL"}
+        {t(
+          offline ? "Offline demo · browser storage" : "API demo · PostgreSQL",
+        )}
       </footer>
     </main>
   );
