@@ -8,7 +8,7 @@ export function transfer(s, { amount, label, credit = false }) {
     throw Error("Enter $0.01 to $10,000.");
   const delta = credit ? amount : -amount;
   if (s.balance + delta < 0)
-    throw Error("Insufficient funds. Add demo credit first.");
+    throw Error("Insufficient funds. Add credit first.");
   s.balance += delta;
   s.entries.unshift({ label, delta, balance: s.balance });
 }
