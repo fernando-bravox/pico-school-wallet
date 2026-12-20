@@ -8,6 +8,16 @@ Create, edit and delete reusable payment shortcuts. Confirm a payment from a sho
 
 ![Pico application](preview.jpg)
 
+## Workspace navigation
+
+**Overview** · Wallet · Expenses · Savings goals · Reminders · Cash flow
+
+**Resumen** · Billetera · Gastos · Metas de ahorro · Recordatorios · Flujo de caja
+
+Open a report row to schedule a follow-up. Search and filter the report before exporting CSV. The calendar and savings goals records are saved with the active account and workspace. Guest changes last only for the current visit.
+
+Entra desde el portafolio o usa el servidor SQLite para ver las seis secciones. El archivo HTML sin sesión mantiene la vista principal.
+
 ## Run Pico with accounts and SQLite
 
 [Download this repository as a ZIP](https://github.com/fernando-bravox/pico-school-wallet/archive/refs/heads/main.zip). Extract it, open a terminal at the repository root and use Node.js 24. This edition uses built-in Node modules and the bundled browser client.
