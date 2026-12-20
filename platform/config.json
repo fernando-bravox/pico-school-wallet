@@ -1,0 +1,10 @@
+{
+  "id": "pico",
+  "port": 4102,
+  "keys": [
+    "pico-school-wallet-oak",
+    "pico-school-wallet-bay"
+  ],
+  "cover": "../preview.jpg",
+  "app": "../index.html"
+}
